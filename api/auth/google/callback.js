@@ -28,7 +28,45 @@ export default async function handler(req, res) {
     return res.status(500).send("Server configuration incomplete");
   }
 
-  const cookies = Object.fromEntries(
+  
+  const adminParts = (
+    (req.headers.cookie || "").split(";")
+      .map(v => v.trim())
+      .find(v => v.startsWith("gvp_admin=")) || ""
+  ).slice("gvp_admin=".length).split(".");
+
+  const adminTimestamp = adminParts[0] || "";
+  const adminSignature = adminParts[1] || "";
+  const adminSecret = process.env.GVP_ADMIN_SECRET;
+
+  const adminAge = Date.now() - Number(adminTimestamp);
+
+  if (
+    !adminSecret ||
+    adminParts.length !== 2 ||
+    !/^\d+$/.test(adminTimestamp) ||
+    !Number.isFinite(adminAge) ||
+    adminAge < 0 ||
+    adminAge > 30 * 60 * 1000
+  ) {
+    return res.status(401).send("Admin login required");
+  }
+
+  const expectedAdminSignature = crypto
+    .createHmac("sha256", adminSecret)
+    .update(adminTimestamp)
+    .digest("hex");
+
+  const adminA = Buffer.from(expectedAdminSignature);
+  const adminB = Buffer.from(adminSignature);
+
+  if (
+    adminA.length !== adminB.length ||
+    !crypto.timingSafeEqual(adminA, adminB)
+  ) {
+    return res.status(401).send("Admin login required");
+  }
+
     (req.headers.cookie || "").split(";")
       .map(v => v.trim().split("="))
       .filter(v => v.length >= 2)
