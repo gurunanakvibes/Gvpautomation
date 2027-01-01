@@ -1,3 +1,4 @@
+
 import crypto from "crypto";
 
 export default async function handler(req, res) {
@@ -5,13 +6,12 @@ export default async function handler(req, res) {
     return res.status(405).send("Method not allowed");
   }
 
-  const {
-    code,
-    state,
-    error
-  } = req.query;
+  const { code, state, error } = req.query;
 
-  if (error) return res.status(400).send("Google OAuth denied");
+  if (error) {
+    return res.status(400).send("Google OAuth denied");
+  }
+
   if (!code || !state) {
     return res.status(400).send("Missing OAuth parameters");
   }
@@ -22,27 +22,38 @@ export default async function handler(req, res) {
   const redirectUri = process.env.GOOGLE_REDIRECT_URI;
   const supabaseUrl = process.env.SUPABASE_URL;
   const serviceKey = process.env.SUPABASE_SERVICE_ROLE_KEY;
+  const adminSecret = process.env.GVP_ADMIN_SECRET;
 
-  if (![secret, clientId, clientSecret, redirectUri,
-        supabaseUrl, serviceKey].every(Boolean)) {
+  if (
+    ![
+      secret,
+      clientId,
+      clientSecret,
+      redirectUri,
+      supabaseUrl,
+      serviceKey,
+      adminSecret
+    ].every(Boolean)
+  ) {
     return res.status(500).send("Server configuration incomplete");
   }
 
-  
-  const adminParts = (
-    (req.headers.cookie || "").split(";")
-      .map(v => v.trim())
-      .find(v => v.startsWith("gvp_admin=")) || ""
-  ).slice("gvp_admin=".length).split(".");
+  // Read cookies
+  const cookies = Object.fromEntries(
+    (req.headers.cookie || "")
+      .split(";")
+      .map(v => v.trim().split("="))
+      .filter(v => v.length >= 2)
+      .map(([k, ...v]) => [k, v.join("=")])
+  );
 
+  // Verify admin session
+  const adminParts = (cookies.gvp_admin || "").split(".");
   const adminTimestamp = adminParts[0] || "";
   const adminSignature = adminParts[1] || "";
-  const adminSecret = process.env.GVP_ADMIN_SECRET;
-
   const adminAge = Date.now() - Number(adminTimestamp);
 
   if (
-    !adminSecret ||
     adminParts.length !== 2 ||
     !/^\d+$/.test(adminTimestamp) ||
     !Number.isFinite(adminAge) ||
@@ -67,27 +78,26 @@ export default async function handler(req, res) {
     return res.status(401).send("Admin login required");
   }
 
-    (req.headers.cookie || "").split(";")
-      .map(v => v.trim().split("="))
-      .filter(v => v.length >= 2)
-      .map(([k, ...v]) => [k, v.join("=")])
-  );
-
-  const expected = crypto
+  // Verify OAuth state
+  const expectedState = crypto
     .createHmac("sha256", secret)
     .update(state)
     .digest("hex");
 
-  const received = cookies.gvp_oauth_state || "";
+  const receivedState = cookies.gvp_oauth_state || "";
 
-  const a = Buffer.from(expected);
-  const b = Buffer.from(received);
+  const stateA = Buffer.from(expectedState);
+  const stateB = Buffer.from(receivedState);
 
-  if (a.length !== b.length || !crypto.timingSafeEqual(a, b)) {
+  if (
+    stateA.length !== stateB.length ||
+    !crypto.timingSafeEqual(stateA, stateB)
+  ) {
     return res.status(403).send("Invalid OAuth state");
   }
 
   try {
+    // Exchange authorization code for tokens
     const tokenResponse = await fetch(
       "https://oauth2.googleapis.com/token",
       {
@@ -107,12 +117,20 @@ export default async function handler(req, res) {
 
     const tokens = await tokenResponse.json();
 
-    if (!tokenResponse.ok || !tokens.refresh_token) {
+    if (!tokenResponse.ok) {
+      return res.status(400).send(
+        "Google token exchange failed: " +
+        (tokens.error || "unknown error")
+      );
+    }
+
+    if (!tokens.refresh_token) {
       return res.status(400).send(
         "Refresh token unavailable. Re-authorize with consent."
       );
     }
 
+    // Encrypt refresh token
     const key = crypto
       .createHash("sha256")
       .update(secret + ":gvp-token-encryption")
@@ -126,6 +144,7 @@ export default async function handler(req, res) {
       cipher.final()
     ]);
 
+    // Store encrypted token in Supabase
     const result = await fetch(
       `${supabaseUrl}/rest/v1/gvp_settings`,
       {
@@ -149,12 +168,15 @@ export default async function handler(req, res) {
       return res.status(500).send("Secure token storage failed");
     }
 
-    res.setHeader("Set-Cookie",
+    res.setHeader("Set-Cookie", [
       "gvp_oauth_state=; HttpOnly; Secure; SameSite=Lax; Path=/; Max-Age=0"
+    ]);
+
+    return res.status(200).send(
+      "GVP Google connection successful!"
     );
 
-    return res.status(200).send("GVP Google connection successful!");
-  } catch {
+  } catch (err) {
     return res.status(500).send("OAuth callback failed");
   }
 }
