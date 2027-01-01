@@ -165,7 +165,11 @@ export default async function handler(req, res) {
     );
 
     if (!result.ok) {
-      return res.status(500).send("Secure token storage failed");
+  const dbError = await result.text();
+
+  return res.status(500).send(
+    `Secure token storage failed (${result.status}): ${dbError.slice(0, 500)}`
+  );
     }
 
     res.setHeader("Set-Cookie", [
