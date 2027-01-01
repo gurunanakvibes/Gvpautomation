@@ -58,7 +58,7 @@ export default function handler(req, res) {
 
   res.setHeader(
     "Set-Cookie",
-    `gvp_admin=${timestamp}.${signature}; HttpOnly; Secure; SameSite=Strict; Path=/api; Max-Age=1800`
+    `gvp_admin=${timestamp}.${signature}; HttpOnly; Secure; SameSite=Lax; Path=/api; Max-Age=1800`
   );
 
   return res.redirect(303, "/api/auth/google/start");
