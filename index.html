@@ -1,166 +1,603 @@
+
 <!DOCTYPE html>
 <html lang="en">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Gurbani Vibes Presents — YouTube Publisher</title>
+<title>Gurbani Vibes Presents — Automation Dashboard</title>
 <script src="https://accounts.google.com/gsi/client" async defer></script>
+
 <style>
-/* Generated using AppDeploy UI skill */
-:root{--green:#08a66a;--ink:#17232d;--gold:#ffc247;--paper:#f5f7f4;--muted:#66736e;--line:#dce5df}
-*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 85% 0%,#e1f4e9 0,transparent 34%),linear-gradient(135deg,#f7faf7,#edf3ef);color:var(--ink);font-family:Georgia,"Palatino Linotype",serif;min-height:100vh}
-.wrap{max-width:900px;margin:0 auto;padding:28px 18px 56px}.top{display:flex;align-items:center;gap:14px;margin-bottom:26px}.mark{width:48px;height:48px;border-radius:16px;background:var(--ink);color:var(--gold);display:grid;place-items:center;font-size:25px;box-shadow:0 8px 22px #17232d22}.eyebrow{font:700 11px/1.4 system-ui;letter-spacing:.18em;text-transform:uppercase;color:var(--green)}h1{font-size:clamp(25px,5vw,38px);margin:3px 0 0;letter-spacing:-.04em}.sub{color:var(--muted);font:14px/1.55 system-ui;margin:8px 0 22px}
-.panel{background:#ffffffeb;border:1px solid var(--line);border-radius:22px;padding:22px;margin:14px 0;box-shadow:0 12px 34px #173d2910;backdrop-filter:blur(8px)}.panel h2{font-size:19px;margin:0 0 16px}.step{font:700 10px system-ui;letter-spacing:.15em;text-transform:uppercase;color:var(--green);margin-bottom:6px}
-.grid{display:grid;grid-template-columns:1fr 1fr;gap:14px}.field{display:flex;flex-direction:column;gap:7px;margin-bottom:14px}label{font:700 12px system-ui;color:#42524b}input,textarea,select{width:100%;border:1px solid var(--line);border-radius:12px;padding:12px 13px;background:#fbfdfb;color:var(--ink);font:14px system-ui;outline:none}input:focus,textarea:focus,select:focus{border-color:var(--green);box-shadow:0 0 0 3px #08a66a18}textarea{min-height:100px;resize:vertical}
-button{border:0;border-radius:999px;padding:12px 18px;background:var(--green);color:white;font:700 13px system-ui;cursor:pointer;transition:transform .18s,filter .18s}button:hover{filter:brightness(.95);transform:translateY(-1px)}button:disabled{opacity:.45;cursor:not-allowed;transform:none}.secondary{background:var(--ink)}.gold{background:var(--gold);color:var(--ink)}.actions{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
-.status{margin-top:13px;border-radius:12px;padding:12px 14px;background:#f1f5f2;color:#4d5e55;font:13px/1.5 system-ui;white-space:pre-wrap}.status.good{background:#e8f7ef;color:#11623f}.status.bad{background:#fff0ed;color:#a33b2a}
-.hint{font:12px/1.6 system-ui;color:var(--muted);margin:10px 0 0}.pill{display:inline-flex;padding:5px 9px;border-radius:999px;background:#fff5dc;color:#77510a;font:700 10px system-ui;letter-spacing:.06em}.check{display:flex;gap:9px;align-items:flex-start;font:12px/1.5 system-ui;color:#4c5b54;margin:12px 0}.check input{width:auto;margin-top:2px}.footer{text-align:center;color:#7a8780;font:11px/1.6 system-ui;margin-top:25px}
-@media(max-width:620px){.grid{grid-template-columns:1fr}.panel{padding:18px}.wrap{padding:20px 13px 42px}}
+:root {
+  --green:#08a66a;
+  --ink:#17232d;
+  --gold:#ffc247;
+  --paper:#f5f7f4;
+  --muted:#66736e;
+  --line:#dce5df;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:radial-gradient(circle at 85% 0%,#e1f4e9 0,transparent 34%),linear-gradient(135deg,#f7faf7,#edf3ef);
+  color:var(--ink);
+  font-family:Arial,sans-serif;
+  min-height:100vh;
+}
+.wrap {max-width:950px;margin:auto;padding:25px 16px 50px}
+.top {display:flex;align-items:center;gap:14px;margin-bottom:20px}
+.mark {
+  width:50px;height:50px;border-radius:16px;
+  background:var(--ink);color:var(--gold);
+  display:grid;place-items:center;font-size:26px;
+}
+.eyebrow {font-size:11px;font-weight:bold;letter-spacing:2px;color:var(--green)}
+h1 {font-size:clamp(25px,5vw,38px);margin:5px 0}
+.sub {color:var(--muted);font-size:14px;line-height:1.6;margin-bottom:20px}
+.panel {
+  background:#ffffffeb;border:1px solid var(--line);
+  border-radius:20px;padding:21px;margin:15px 0;
+  box-shadow:0 10px 30px #173d2910;
+}
+.panel h2 {font-size:19px;margin:0 0 16px}
+.step {font-size:10px;font-weight:bold;letter-spacing:2px;color:var(--green);margin-bottom:8px}
+.grid {display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.field {display:flex;flex-direction:column;gap:7px;margin-bottom:14px}
+label {font-size:12px;font-weight:bold;color:#42524b}
+input,textarea,select {
+  width:100%;border:1px solid var(--line);border-radius:12px;
+  padding:12px;background:#fbfdfb;color:var(--ink);font:14px Arial;
+}
+input:focus,textarea:focus,select:focus {
+  border-color:var(--green);outline:none;
+  box-shadow:0 0 0 3px #08a66a18;
+}
+textarea {min-height:110px;resize:vertical}
+button {
+  border:0;border-radius:999px;padding:12px 18px;
+  background:var(--green);color:white;font-weight:bold;
+  cursor:pointer;
+}
+button:hover {filter:brightness(.95)}
+button:disabled {opacity:.45;cursor:not-allowed}
+.secondary {background:var(--ink)}
+.gold {background:var(--gold);color:var(--ink)}
+.actions {display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.status {
+  margin-top:13px;border-radius:12px;padding:12px 14px;
+  background:#f1f5f2;color:#4d5e55;
+  font-size:13px;line-height:1.5;white-space:pre-wrap;
+}
+.status.good {background:#e8f7ef;color:#11623f}
+.status.bad {background:#fff0ed;color:#a33b2a}
+.hint {font-size:12px;line-height:1.6;color:var(--muted);margin-top:10px}
+.check {
+  display:flex;gap:9px;align-items:flex-start;
+  font-size:12px;line-height:1.5;color:#4c5b54;margin:12px 0;
+}
+.check input {width:auto;margin-top:2px}
+.footer {text-align:center;color:#7a8780;font-size:11px;margin-top:25px}
+
+/* Master switch */
+.switch-row {
+  display:flex;align-items:center;justify-content:space-between;
+  gap:15px;flex-wrap:wrap;
+}
+.switch-control {display:flex;align-items:center;gap:13px}
+.toggle {
+  position:relative;width:58px;height:32px;flex-shrink:0;
+}
+.toggle input {opacity:0;width:0;height:0}
+.slider {
+  position:absolute;inset:0;background:#b8c2bc;
+  border-radius:30px;cursor:pointer;transition:.2s;
+}
+.slider:before {
+  content:"";position:absolute;width:24px;height:24px;
+  left:4px;top:4px;background:white;border-radius:50%;
+  transition:.2s;
+}
+.toggle input:checked + .slider {background:var(--green)}
+.toggle input:checked + .slider:before {transform:translateX(26px)}
+.toggle input:disabled + .slider {opacity:.5;cursor:not-allowed}
+.switch-label {font-size:16px;font-weight:bold}
+.mode-note {font-size:12px;color:var(--muted);margin-top:12px}
+@media(max-width:620px) {
+  .grid {grid-template-columns:1fr}
+  .panel {padding:17px}
+  .wrap {padding:18px 12px 40px}
+}
 </style>
 </head>
+
 <body>
 <div class="wrap">
-  <header class="top">
-    <div class="mark">ੴ</div>
-    <div><div class="eyebrow">Gurbani Vibes Presents</div><h1>YouTube Publisher</h1></div>
-  </header>
-  <p class="sub">A simple browser-based uploader for your channel. Connect your Google account, prepare the Short, and upload it directly through YouTube Data API.</p>
 
-  <section class="panel">
-    <div class="step">01 · Connect</div>
-    <h2>Google / YouTube connection</h2>
+<header class="top">
+  <div class="mark">ੴ</div>
+  <div>
+    <div class="eyebrow">GURBANI VIBES PRESENTS</div>
+    <h1>Automation Dashboard</h1>
+  </div>
+</header>
+
+<p class="sub">
+  Manage your GVP automation settings and prepare YouTube videos.
+  Keep your channel settings under your control.
+</p>
+
+<!-- MASTER AUTOMATION CONTROL -->
+<section class="panel">
+  <div class="step">01 · MASTER CONTROL</div>
+  <h2>GVP Automation</h2>
+
+  <div class="switch-row">
+    <div>
+      <div class="switch-label" id="automationLabel">
+        Loading settings...
+      </div>
+      <div class="mode-note" id="automationMode">
+        Checking database connection...
+      </div>
+    </div>
+
+    <label class="toggle" aria-label="Master Automation">
+      <input type="checkbox" id="automationSwitch" disabled>
+      <span class="slider"></span>
+    </label>
+  </div>
+
+  <div id="automationStatus" class="status">
+    Loading automation settings...
+  </div>
+
+  <p class="hint">
+    OFF: Automatic processing is intended to remain paused.
+    Manual video upload remains available.
+    ON: Enables the database automation setting. Background publishing
+    will only work after the publishing worker and scheduler are completed.
+  </p>
+</section>
+
+<!-- GOOGLE CONNECTION -->
+<section class="panel">
+  <div class="step">02 · CONNECTION</div>
+  <h2>Google / YouTube connection</h2>
+
+  <div class="field">
+    <label for="clientId">OAuth Client ID (Web application)</label>
+    <input id="clientId"
+      placeholder="xxxxx.apps.googleusercontent.com"
+      autocomplete="off">
+  </div>
+
+  <div class="actions">
+    <button id="connect" class="secondary">Connect YouTube</button>
+    <button id="disconnect" class="gold" disabled>Disconnect</button>
+  </div>
+
+  <div id="connection" class="status">
+    Not connected yet. Enter your Client ID, then connect.
+  </div>
+
+  <p class="hint">
+    This manual uploader uses Google Identity Services.
+    Never paste your Google Client Secret into this page.
+  </p>
+</section>
+
+<!-- MANUAL UPLOAD -->
+<section class="panel">
+  <div class="step">03 · MANUAL PUBLISHER</div>
+  <h2>Prepare YouTube video</h2>
+
+  <div class="field">
+    <label for="video">Video file (MP4 recommended)</label>
+    <input id="video" type="file" accept="video/*">
+  </div>
+
+  <div class="field">
+    <label for="title">Video title</label>
+    <input id="title" maxlength="100"
+      placeholder="Enter a unique video title">
+  </div>
+
+  <div class="field">
+    <label for="description">Description</label>
+    <textarea id="description"
+      placeholder="Enter Gurbani, English meaning and video description"></textarea>
+  </div>
+
+  <div class="grid">
     <div class="field">
-      <label for="clientId">OAuth Client ID (Web application)</label>
-      <input id="clientId" placeholder="xxxxx.apps.googleusercontent.com" autocomplete="off">
+      <label for="tags">Tags (comma separated)</label>
+      <input id="tags" placeholder="Gurbani, Waheguru, Shabad">
     </div>
-    <div class="actions">
-      <button id="connect" class="secondary">Connect YouTube</button>
-      <button id="disconnect" class="gold" disabled>Disconnect</button>
+
+    <div class="field">
+      <label for="privacy">Visibility</label>
+      <select id="privacy">
+        <option value="private">Private</option>
+        <option value="unlisted">Unlisted</option>
+        <option value="public">Public</option>
+      </select>
     </div>
-    <div id="connection" class="status">Not connected yet. Enter your Client ID, then connect.</div>
-    <p class="hint">Security: this page uses the browser-only Google Identity Services token flow. Your Client Secret is NOT needed and must never be pasted here. The access token stays in this page's memory and is not saved.</p>
-  </section>
+  </div>
 
-  <section class="panel">
-    <div class="step">02 · Prepare upload</div>
-    <h2>Short details</h2>
-    <div class="field"><label for="video">Video file (MP4 recommended)</label><input id="video" type="file" accept="video/*"></div>
-    <div class="field"><label for="title">Video title</label><input id="title" maxlength="100" value="Japji Sahib Pauri 1 | Hukam Rajai Chalna | Gurbani Vibes Presents"></div>
-    <div class="field"><label for="description">Description</label><textarea id="description">Japji Sahib – Pauri 1
+  <label class="check">
+    <input type="checkbox" id="rights">
+    I confirm that I own or have permission to use all audio,
+    visuals and other material in this video.
+  </label>
 
-ਹੁਕਮਿ ਰਜਾਈ ਚਲਣਾ
-ਨਾਨਕ ਲਿਖਿਆ ਨਾਲਿ ॥
+  <label class="check">
+    <input type="checkbox" id="qc">
+    I have checked Gurbani spelling, pronunciation, subtitles
+    and final video quality.
+  </label>
 
-Walk in accordance with the Divine Will.
+  <div class="actions">
+    <button id="upload" disabled>Upload to YouTube</button>
+  </div>
 
-Gurbani Vibes Presents | Punjabi + English</textarea></div>
-    <div class="grid">
-      <div class="field"><label for="tags">Tags (comma separated)</label><input id="tags" value="Gurbani, Japji Sahib, Waheguru, Sikhism, Shabad"></div>
-      <div class="field"><label for="privacy">Visibility</label><select id="privacy"><option value="private">Private (recommended test)</option><option value="unlisted">Unlisted</option><option value="public">Public</option></select></div>
-    </div>
-    <label class="check"><input type="checkbox" id="rights"> I confirm that I own or have permission to use all audio, visuals and other material in this video.</label>
-    <label class="check"><input type="checkbox" id="qc"> I have checked Gurbani spelling, pronunciation, subtitles and final video quality.</label>
-    <div class="actions"><button id="upload" disabled>Upload to YouTube</button></div>
-    <div id="uploadStatus" class="status">Connect your channel and select a video to enable upload.</div>
-    <p class="hint"><span class="pill">IMPORTANT</span> This version uploads only when you are present and click the button. It does not schedule or publish automatically in the background.</p>
-  </section>
-  <div class="footer">Gurbani Vibes Presents · Direct YouTube API upload · Keep your Client Secret private</div>
+  <div id="uploadStatus" class="status">
+    Connect your channel and select a video to enable upload.
+  </div>
+
+  <p class="hint">
+    Manual upload requires you to remain present and click the upload button.
+    It is separate from background automation.
+  </p>
+</section>
+
+<div class="footer">
+  Gurbani Vibes Presents · GVP Automation Dashboard
 </div>
+</div>
+
 <script>
 (() => {
   const $ = id => document.getElementById(id);
+
   let tokenClient = null;
   let accessToken = null;
   let tokenExpiry = 0;
+
   const scope = 'https://www.googleapis.com/auth/youtube.upload';
+
   function message(id, text, kind='') {
-    const el=$(id); el.textContent=text; el.className='status'+(kind?' '+kind:'');
+    const el = $(id);
+    el.textContent = text;
+    el.className = 'status' + (kind ? ' ' + kind : '');
   }
+
+  // MASTER AUTOMATION: LOAD DATABASE SETTING
+  async function loadAutomation() {
+    const toggle = $('automationSwitch');
+    toggle.disabled = true;
+
+    try {
+      const response = await fetch('/api/settings/automation', {
+        method: 'GET',
+        credentials: 'same-origin',
+        cache: 'no-store'
+      });
+
+      const data = await response.json();
+
+      if (!response.ok) {
+        throw new Error(data.error || 'Could not load settings');
+      }
+
+      toggle.checked = data.automation_enabled === true;
+      toggle.disabled = false;
+
+      updateAutomationDisplay();
+
+      message(
+        'automationStatus',
+        'Settings successfully loaded from database.',
+        'good'
+      );
+
+    } catch (error) {
+      $('automationLabel').textContent = 'Settings unavailable';
+      $('automationMode').textContent = 'Please check admin login and API.';
+      message('automationStatus', error.message, 'bad');
+    }
+  }
+
+  function updateAutomationDisplay() {
+    const enabled = $('automationSwitch').checked;
+
+    $('automationLabel').textContent = enabled
+      ? 'AUTOMATION ON'
+      : 'AUTOMATION OFF';
+
+    $('automationMode').textContent = enabled
+      ? 'Database setting: Enabled'
+      : 'Manual mode: Automatic processing disabled';
+  }
+
+  // MASTER AUTOMATION: SAVE DATABASE SETTING
+  $('automationSwitch').addEventListener('change', async () => {
+    const toggle = $('automationSwitch');
+    const newValue = toggle.checked;
+    const previousValue = !newValue;
+
+    toggle.disabled = true;
+    $('automationLabel').textContent = 'Saving...';
+
+    try {
+      const response = await fetch('/api/settings/automation', {
+        method: 'POST',
+        credentials: 'same-origin',
+        headers: {
+          'Content-Type': 'application/json'
+        },
+        body: JSON.stringify({
+          automation_enabled: newValue
+        })
+      });
+
+      const data = await response.json();
+
+      if (!response.ok || !data.success) {
+        throw new Error(data.error || 'Could not save setting');
+      }
+
+      toggle.checked = data.automation_enabled === true;
+      updateAutomationDisplay();
+
+      message(
+        'automationStatus',
+        'Automation setting saved successfully.',
+        'good'
+      );
+
+    } catch (error) {
+      toggle.checked = previousValue;
+      updateAutomationDisplay();
+
+      message('automationStatus', error.message, 'bad');
+
+    } finally {
+      toggle.disabled = false;
+    }
+  });
+
   function refresh() {
     $('disconnect').disabled = !accessToken;
-    $('upload').disabled = !(accessToken && $('video').files.length && $('rights').checked && $('qc').checked);
+
+    $('upload').disabled = !(
+      accessToken &&
+      $('video').files.length &&
+      $('rights').checked &&
+      $('qc').checked
+    );
   }
+
+  // GOOGLE CONNECTION
   function initTokenClient() {
     if (!window.google?.accounts?.oauth2) return false;
-    const clientId=$('clientId').value.trim();
-    if (!clientId || !clientId.endsWith('.apps.googleusercontent.com')) {
-      message('connection','Enter a valid OAuth Client ID ending in .apps.googleusercontent.com.','bad');
+
+    const clientId = $('clientId').value.trim();
+
+    if (!clientId ||
+        !clientId.endsWith('.apps.googleusercontent.com')) {
+      message(
+        'connection',
+        'Enter a valid OAuth Client ID.',
+        'bad'
+      );
       return false;
     }
-    tokenClient=google.accounts.oauth2.initTokenClient({
-      client_id:clientId,
+
+    tokenClient = google.accounts.oauth2.initTokenClient({
+      client_id: clientId,
       scope,
-      callback:(response)=>{
-        if(response.error){accessToken=null;message('connection','Google authorization failed: '+response.error,'bad');refresh();return;}
-        accessToken=response.access_token;
-        tokenExpiry=Date.now()+(Number(response.expires_in||3600)*1000);
-        message('connection','Connected successfully. You can now upload a video.','good');
+
+      callback: response => {
+        if (response.error) {
+          accessToken = null;
+          message(
+            'connection',
+            'Google authorization failed: ' + response.error,
+            'bad'
+          );
+          refresh();
+          return;
+        }
+
+        accessToken = response.access_token;
+        tokenExpiry = Date.now() +
+          Number(response.expires_in || 3600) * 1000;
+
+        message(
+          'connection',
+          'Connected successfully. You can upload a video.',
+          'good'
+        );
+
         refresh();
       },
-      error_callback:(err)=>message('connection','Google popup error: '+(err?.message||'Please allow pop-ups and try again.'),'bad')
+
+      error_callback: err => {
+        message(
+          'connection',
+          'Google popup error: ' +
+          (err?.message || 'Please allow pop-ups and retry.'),
+          'bad'
+        );
+      }
     });
+
     return true;
   }
-  $('connect').addEventListener('click',()=>{
-    if(!window.google?.accounts?.oauth2){message('connection','Google sign-in library is still loading. Wait a moment and try again.');return;}
-    if(!initTokenClient()) return;
+
+  $('connect').addEventListener('click', () => {
+    if (!window.google?.accounts?.oauth2) {
+      message(
+        'connection',
+        'Google sign-in library is loading. Please wait.',
+        'bad'
+      );
+      return;
+    }
+
+    if (!initTokenClient()) return;
+
     tokenClient.requestAccessToken({prompt:'consent'});
   });
-  $('disconnect').addEventListener('click',()=>{
-    if(accessToken && window.google?.accounts?.oauth2) google.accounts.oauth2.revoke(accessToken,()=>{});
-    accessToken=null;tokenExpiry=0;message('connection','Disconnected.');refresh();
+
+  $('disconnect').addEventListener('click', () => {
+    if (accessToken && window.google?.accounts?.oauth2) {
+      google.accounts.oauth2.revoke(accessToken, () => {});
+    }
+
+    accessToken = null;
+    tokenExpiry = 0;
+
+    message('connection', 'Disconnected.');
+    refresh();
   });
-  ['video','rights','qc'].forEach(id=>$(id).addEventListener('change',refresh));
-  $('upload').addEventListener('click',async()=>{
-    const file=$('video').files[0];
-    if(!file || !accessToken) return;
-    if(Date.now()>tokenExpiry-30000){message('uploadStatus','Your Google access token may have expired. Reconnect and try again.','bad');accessToken=null;refresh();return;}
-    if(file.size>200*1024*1024){message('uploadStatus','This simple browser uploader is limited to 200 MB per file.','bad');return;}
-    $('upload').disabled=true;
-    message('uploadStatus','Starting secure resumable upload…');
-    try{
-      const metadata={
-        snippet:{
-          title:$('title').value.trim(),
-          description:$('description').value,
-          tags:$('tags').value.split(',').map(x=>x.trim()).filter(Boolean),
-          categoryId:'22'
+
+  ['video','rights','qc'].forEach(id => {
+    $(id).addEventListener('change', refresh);
+  });
+
+  $('clientId').addEventListener('input', () => {
+    accessToken = null;
+    refresh();
+  });
+
+  // MANUAL YOUTUBE UPLOAD
+  $('upload').addEventListener('click', async () => {
+    const file = $('video').files[0];
+
+    if (!file || !accessToken) return;
+
+    if (Date.now() > tokenExpiry - 30000) {
+      message(
+        'uploadStatus',
+        'Your Google token may have expired. Reconnect first.',
+        'bad'
+      );
+
+      accessToken = null;
+      refresh();
+      return;
+    }
+
+    if (file.size > 50 * 1024 * 1024) {
+      message(
+        'uploadStatus',
+        'Maximum file size for this dashboard is 50 MB.',
+        'bad'
+      );
+      return;
+    }
+
+    $('upload').disabled = true;
+    message('uploadStatus', 'Starting YouTube upload...');
+
+    try {
+      const metadata = {
+        snippet: {
+          title: $('title').value.trim(),
+          description: $('description').value,
+          tags: $('tags').value
+            .split(',')
+            .map(x => x.trim())
+            .filter(Boolean),
+          categoryId: '22'
         },
-        status:{
-          privacyStatus:$('privacy').value,
-          selfDeclaredMadeForKids:false
+
+        status: {
+          privacyStatus: $('privacy').value,
+          selfDeclaredMadeForKids: false
         }
       };
-      if(!metadata.snippet.title) throw new Error('Please enter a video title.');
-      const start=await fetch('https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',{
-        method:'POST',
-        headers:{
-          'Authorization':'Bearer '+accessToken,
-          'Content-Type':'application/json; charset=UTF-8',
-          'X-Upload-Content-Length':String(file.size),
-          'X-Upload-Content-Type':file.type||'video/mp4'
+
+      if (!metadata.snippet.title) {
+        throw new Error('Please enter a video title.');
+      }
+
+      const start = await fetch(
+        'https://www.googleapis.com/upload/youtube/v3/videos?uploadType=resumable&part=snippet,status',
+        {
+          method: 'POST',
+          headers: {
+            'Authorization': 'Bearer ' + accessToken,
+            'Content-Type': 'application/json; charset=UTF-8',
+            'X-Upload-Content-Length': String(file.size),
+            'X-Upload-Content-Type': file.type || 'video/mp4'
+          },
+          body: JSON.stringify(metadata)
+        }
+      );
+
+      if (!start.ok) {
+        throw new Error(
+          'YouTube setup failed (' + start.status + '): ' +
+          await start.text()
+        );
+      }
+
+      const uploadUrl = start.headers.get('Location');
+
+      if (!uploadUrl) {
+        throw new Error('YouTube did not return an upload URL.');
+      }
+
+      message(
+        'uploadStatus',
+        'Uploading video. Keep this tab open.'
+      );
+
+      const result = await fetch(uploadUrl, {
+        method: 'PUT',
+        headers: {
+          'Content-Type': file.type || 'video/mp4'
         },
-        body:JSON.stringify(metadata)
+        body: file
       });
-      if(!start.ok) throw new Error('YouTube setup request failed ('+start.status+'): '+await start.text());
-      const uploadUrl=start.headers.get('Location');
-      if(!uploadUrl) throw new Error('YouTube did not return an upload URL. Please retry.');
-      message('uploadStatus','Uploading video… Keep this tab open.');
-      const result=await fetch(uploadUrl,{
-        method:'PUT',
-        headers:{'Content-Type':file.type||'video/mp4'},
-        body:file
-      });
-      const responseText=await result.text();
-      if(!result.ok) throw new Error('Video upload failed ('+result.status+'): '+responseText);
-      const data=JSON.parse(responseText);
-      message('uploadStatus','Upload complete! Video ID: '+data.id+'\nVisibility: '+$('privacy').value+'\nOpen: https://www.youtube.com/watch?v='+data.id,'good');
-    }catch(err){
-      message('uploadStatus',err.message||'Upload failed. Check your API settings and try again.','bad');
-    }finally{refresh();}
+
+      const responseText = await result.text();
+
+      if (!result.ok) {
+        throw new Error(
+          'Video upload failed (' + result.status + '): ' +
+          responseText
+        );
+      }
+
+      const data = JSON.parse(responseText);
+
+      message(
+        'uploadStatus',
+        'Upload complete!\nVideo ID: ' + data.id +
+        '\nVisibility: ' + $('privacy').value +
+        '\nhttps://www.youtube.com/watch?v=' + data.id,
+        'good'
+      );
+
+    } catch (error) {
+      message(
+        'uploadStatus',
+        error.message || 'Upload failed.',
+        'bad'
+      );
+
+    } finally {
+      refresh();
+    }
   });
-  $('clientId').addEventListener('input',()=>{accessToken=null;refresh();});
+
+  // INITIALISE DASHBOARD
   refresh();
+  loadAutomation();
+
 })();
 </script>
 </body>
