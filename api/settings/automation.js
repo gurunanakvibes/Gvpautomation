@@ -69,7 +69,12 @@ export default async function handler(req, res) {
     );
 
     if (!read.ok) {
-      return res.status(500).json({ error: "Could not read settings" });
+  const details = await read.text();
+  return res.status(500).json({
+    error: "Could not read settings",
+    status: read.status,
+    details: details.slice(0, 500)
+  });
     }
 
     const rows = await read.json();
